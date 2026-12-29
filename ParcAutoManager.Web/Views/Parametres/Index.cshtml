@@ -1,0 +1,91 @@
+@model Dictionary<string, string>
+@{
+    ViewData["Title"] = "Paramètres";
+    var backups = ViewData["Backups"] as List<string> ?? new List<string>();
+}
+
+<h2 class="mb-4">Paramètres</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header"><h5 class="mb-0">Configuration générale</h5></div>
+            <div class="card-body">
+                <form asp-action="Save" method="post">
+                    @Html.AntiForgeryToken()
+                    @foreach (var kv in Model)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">@kv.Key</label>
+                            <input type="text" name="parametres[@kv.Key]" value="@kv.Value" class="form-control form-control-sm" />
+                        </div>
+                    }
+                    <button type="submit" class="btn btn-primary">Enregistrer les paramètres</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header"><h5 class="mb-0">Sauvegardes</h5></div>
+            <div class="card-body">
+                <form asp-action="CreateBackup" method="post" class="mb-3">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-save"></i> Créer une sauvegarde maintenant
+                    </button>
+                </form>
+                @if (backups.Any())
+                {
+                    <h6>Sauvegardes disponibles :</h6>
+                    <table class="table table-sm">
+                        <tbody>
+                            @foreach (var b in backups)
+                            {
+                                <tr>
+                                    <td><small>@System.IO.Path.GetFileName(b)</small></td>
+                                    <td class="text-end">
+                                        <form asp-action="Restore" method="post" class="d-inline" onsubmit="return confirm('Restaurer cette sauvegarde ? Une sauvegarde préalable sera créée.')">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="backupPath" value="@b" />
+                                            <button type="submit" class="btn btn-sm btn-outline-warning">Restaurer</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p class="text-muted">Aucune sauvegarde</p>
+                }
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">RGPD - Purge des données</h5></div>
+            <div class="card-body">
+                <form asp-action="Purge" method="post" onsubmit="return confirm('Purger les données anciennes ? Cette action est irréversible.')">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label">Conserver les données pendant (jours) :</label>
+                        <input type="number" name="dureeJours" class="form-control" value="2555" min="30" />
+                        <small class="text-muted">Par défaut : 7 ans (2555 jours)</small>
+                    </div>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Purger les données anciennes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

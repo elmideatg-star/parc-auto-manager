@@ -1,0 +1,143 @@
+@model ParcAutoManager.Web.Models.ReservationDetailsViewModel
+@{
+    ViewData["Title"] = "Détails de la réservation";
+    var r = Model.Reservation;
+    var isManager = User.IsInRole("Administrateur") || User.IsInRole("Responsable");
+    var currentUserId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0");
+    var isOwner = r.EmployeId == currentUserId;
+    var statutClass = r.Statut switch
+    {
+        "Validee" => "bg-success",
+        "EnAttente" => "bg-warning text-dark",
+        "Refusee" => "bg-danger",
+        "Annulee" => "bg-secondary",
+        "Terminee" => "bg-info",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Réservation #@r.Id <span class="badge @statutClass ms-2">@r.Statut</span></h2>
+    <div>
+        @if ((isManager || isOwner) && (r.Statut == "EnAttente" || r.Statut == "Validee"))
+        {
+            <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-primary">Modifier</a>
+        }
+        <a asp-action="Index" class="btn btn-secondary">Retour</a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header"><h5 class="mb-0">Informations</h5></div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Véhicule</dt>
+                    <dd class="col-sm-8">@(Model.Vehicule != null ? $"{Model.Vehicule.Immatriculation} - {Model.Vehicule.Marque} {Model.Vehicule.Modele}" : "-")</dd>
+                    <dt class="col-sm-4">Employé</dt>
+                    <dd class="col-sm-8">@(Model.Employe != null ? $"{Model.Employe.Prenom} {Model.Employe.Nom}" : "-")</dd>
+                    <dt class="col-sm-4">Début</dt>
+                    <dd class="col-sm-8">@r.DateDebut.ToString("dd/MM/yyyy HH:mm")</dd>
+                    <dt class="col-sm-4">Fin</dt>
+                    <dd class="col-sm-8">@r.DateFin.ToString("dd/MM/yyyy HH:mm")</dd>
+                    <dt class="col-sm-4">Motif</dt>
+                    <dd class="col-sm-8">@r.Motif</dd>
+                    <dt class="col-sm-4">Destination</dt>
+                    <dd class="col-sm-8">@(r.Destination ?? "-")</dd>
+                    <dt class="col-sm-4">Commentaire</dt>
+                    <dd class="col-sm-8">@(r.Commentaire ?? "-")</dd>
+                    <dt class="col-sm-4">Créée par</dt>
+                    <dd class="col-sm-8">@(Model.CreePar != null ? $"{Model.CreePar.Prenom} {Model.CreePar.Nom}" : "-") le @r.DateCreation.ToString("dd/MM/yyyy HH:mm")</dd>
+                    @if (r.ValideParId.HasValue)
+                    {
+                        <dt class="col-sm-4">Validée par</dt>
+                        <dd class="col-sm-8">@(Model.ValidePar != null ? $"{Model.ValidePar.Prenom} {Model.ValidePar.Nom}" : "-") le @r.DateValidation?.ToString("dd/MM/yyyy HH:mm")</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header"><h5 class="mb-0">Actions</h5></div>
+            <div class="card-body">
+                @if (isManager && r.Statut == "EnAttente")
+                {
+                    <form asp-action="Validate" method="post" class="d-inline mb-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@r.Id" />
+                        <button type="submit" class="btn btn-success w-100 mb-2">
+                            <i class="bi bi-check-lg"></i> Valider la réservation
+                        </button>
+                    </form>
+                    <form asp-action="Refuse" method="post" class="d-inline mb-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@r.Id" />
+                        <input type="text" name="motifRefus" class="form-control mb-2" placeholder="Motif du refus (optionnel)" />
+                        <button type="submit" class="btn btn-danger w-100">
+                            <i class="bi bi-x-lg"></i> Refuser la réservation
+                        </button>
+                    </form>
+                }
+                @if ((isManager || isOwner) && r.Statut != "Annulee" && r.Statut != "Terminee" && r.Statut != "Refusee")
+                {
+                    <form asp-action="Cancel" method="post" class="d-inline mb-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@r.Id" />
+                        <button type="submit" class="btn btn-warning w-100 mb-2" onclick="return confirm('Annuler cette réservation ?')">
+                            <i class="bi bi-slash-circle"></i> Annuler la réservation
+                        </button>
+                    </form>
+                }
+                @if ((isManager || isOwner) && r.Statut == "Validee")
+                {
+                    <a asp-action="Departure" asp-route-id="@r.Id" class="btn btn-info w-100 mb-2">
+                        <i class="bi bi-arrow-right-circle"></i> Enregistrer le départ
+                    </a>
+                    <a asp-action="Return" asp-route-id="@r.Id" class="btn btn-secondary w-100">
+                        <i class="bi bi-arrow-left-circle"></i> Enregistrer le retour
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h5 class="mb-0">Historique des modifications</h5></div>
+    <div class="card-body">
+        @if (Model.Historique.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead><tr><th>Date</th><th>Action</th><th>Avant</th><th>Après</th></tr></thead>
+                    <tbody>
+                        @foreach (var h in Model.Historique)
+                        {
+                            <tr>
+                                <td>@h.DateModification.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td><span class="badge bg-secondary">@h.Action</span></td>
+                                <td><small class="text-muted">@(h.Avant ?? "-")</small></td>
+                                <td><small>@(h.Apres ?? "-")</small></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted mb-0">Aucun historique</p>
+        }
+    </div>
+</div>

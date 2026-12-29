@@ -1,0 +1,112 @@
+@model ParcAutoManager.Web.Models.ReservationEditViewModel
+@{
+    ViewData["Title"] = "Modifier la réservation";
+    var isManager = User.IsInRole("Administrateur") || User.IsInRole("Responsable");
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Modifier la réservation #@Model.Id</h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="VehiculeId" class="form-label"></label>
+                        <select asp-for="VehiculeId" class="form-select">
+                            <option value="">-- Sélectionner un véhicule --</option>
+                            @foreach (var v in Model.Vehicules)
+                            {
+                                <option value="@v.Id">@v.Immatriculation - @v.Marque @v.Modele</option>
+                            }
+                        </select>
+                        <span asp-validation-for="VehiculeId" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="EmployeId" class="form-label"></label>
+                        @if (isManager)
+                        {
+                            <select asp-for="EmployeId" class="form-select">
+                                @foreach (var e in Model.Employes)
+                                {
+                                    <option value="@e.Id">@e.Prenom @e.Nom</option>
+                                }
+                            </select>
+                        }
+                        else
+                        {
+                            <input type="hidden" asp-for="EmployeId" />
+                            <input class="form-control" value="@User.Identity?.Name" disabled />
+                        }
+                        <span asp-validation-for="EmployeId" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="DateDebut" class="form-label"></label>
+                            <input asp-for="DateDebut" class="form-control" type="datetime-local" />
+                            <span asp-validation-for="DateDebut" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="DateFin" class="form-label"></label>
+                            <input asp-for="DateFin" class="form-control" type="datetime-local" />
+                            <span asp-validation-for="DateFin" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    @if (isManager)
+                    {
+                        <div class="mb-3">
+                            <label asp-for="Statut" class="form-label"></label>
+                            <select asp-for="Statut" class="form-select">
+                                <option value="EnAttente">En attente</option>
+                                <option value="Validee">Validée</option>
+                                <option value="Refusee">Refusée</option>
+                                <option value="Annulee">Annulée</option>
+                                <option value="Terminee">Terminée</option>
+                            </select>
+                            <span asp-validation-for="Statut" class="text-danger"></span>
+                        </div>
+                    }
+                    else
+                    {
+                        <input type="hidden" asp-for="Statut" />
+                    }
+                    
+                    <div class="mb-3">
+                        <label asp-for="Motif" class="form-label"></label>
+                        <textarea asp-for="Motif" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="Motif" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Destination" class="form-label"></label>
+                        <input asp-for="Destination" class="form-control" />
+                        <span asp-validation-for="Destination" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Commentaire" class="form-label"></label>
+                        <textarea asp-for="Commentaire" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="Commentaire" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

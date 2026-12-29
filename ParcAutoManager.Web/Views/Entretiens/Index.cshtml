@@ -1,0 +1,80 @@
+@model ParcAutoManager.Web.Models.EntretiensIndexViewModel
+@{
+    ViewData["Title"] = "Entretiens";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Entretiens</h2>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nouvel entretien</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (Model.Alertes.Any())
+{
+    <div class="card mb-4 border-warning">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Alertes d'échéances</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Véhicule</th><th>Échéance</th><th>Date</th><th>Jours restants</th></tr></thead>
+                <tbody>
+                    @foreach (var a in Model.Alertes)
+                    {
+                        var rowClass = a.JoursRestants < 0 ? "table-danger" : a.JoursRestants <= 7 ? "table-warning" : "";
+                        <tr class="@rowClass">
+                            <td>@a.Vehicule</td>
+                            <td>@a.TypeEcheance</td>
+                            <td>@a.Echeance.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @if (a.JoursRestants < 0)
+                                {
+                                    <span class="badge bg-danger">Dépassé de @(-a.JoursRestants) j</span>
+                                }
+                                else
+                                {
+                                    <span class="badge @(a.JoursRestants <= 7 ? "bg-warning text-dark" : "bg-info")">@a.JoursRestants j</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr><th>Date</th><th>Véhicule</th><th>Nature</th><th>Kilométrage</th><th>Coût</th><th>Garage</th><th>Prochaine échéance</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model.Entretiens)
+                    {
+                        var veh = Model.Vehicules.FirstOrDefault(v => v.Id == e.VehiculeId);
+                        <tr>
+                            <td>@e.Date.ToString("dd/MM/yyyy")</td>
+                            <td>@(veh != null ? $"{veh.Immatriculation} - {veh.Marque} {veh.Modele}" : $"Veh #{e.VehiculeId}")</td>
+                            <td>@e.Nature</td>
+                            <td>@e.Kilometrage.ToString("N0") km</td>
+                            <td>@e.Cout.ToString("C")</td>
+                            <td>@(e.Garage ?? "-")</td>
+                            <td>@(e.ProchaineEcheance?.ToString("dd/MM/yyyy") ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (!Model.Entretiens.Any())
+        {
+            <p class="text-muted text-center py-4">Aucun entretien enregistré</p>
+        }
+    </div>
+</div>

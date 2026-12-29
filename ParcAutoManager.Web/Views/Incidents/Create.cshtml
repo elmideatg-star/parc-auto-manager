@@ -1,0 +1,72 @@
+@model ParcAutoManager.Web.Models.IncidentCreateViewModel
+@{
+    ViewData["Title"] = "Déclarer un incident";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">Déclarer un incident</h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="VehiculeId" class="form-label"></label>
+                        <select asp-for="VehiculeId" class="form-select">
+                            <option value="">-- Sélectionner un véhicule --</option>
+                            @foreach (var v in Model.Vehicules)
+                            {
+                                <option value="@v.Id">@v.Immatriculation - @v.Marque @v.Modele</option>
+                            }
+                        </select>
+                        <span asp-validation-for="VehiculeId" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Type" class="form-label"></label>
+                            <select asp-for="Type" class="form-select">
+                                <option value="Degats">Dégâts</option>
+                                <option value="Accident">Accident</option>
+                                <option value="Panne">Panne</option>
+                                <option value="Mecanique">Mécanique</option>
+                                <option value="Proprete">Propreté</option>
+                                <option value="Autre">Autre</option>
+                            </select>
+                            <span asp-validation-for="Type" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Priorite" class="form-label"></label>
+                            <select asp-for="Priorite" class="form-select">
+                                <option value="Basse">Basse</option>
+                                <option value="Moyenne" selected>Moyenne</option>
+                                <option value="Haute">Haute</option>
+                                <option value="Critique">Critique</option>
+                            </select>
+                            <span asp-validation-for="Priorite" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Décrivez l'incident en détail..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">Déclarer l'incident</button>
+                        <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

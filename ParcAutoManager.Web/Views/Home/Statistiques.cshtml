@@ -1,0 +1,94 @@
+@model Dictionary<string, object>
+@{
+    ViewData["Title"] = "Statistiques";
+    var annee = ViewData["Annee"] as int? ?? DateTime.Now.Year;
+    var nomsMois = new[] { "Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Aoû", "Sep", "Oct", "Nov", "Déc" };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Statistiques @annee</h2>
+    <div class="btn-group">
+        <a asp-action="Statistiques" asp-route-annee="@(annee - 1)" class="btn btn-sm btn-outline-secondary"><i class="bi bi-chevron-left"></i></a>
+        <a asp-action="Statistiques" asp-route-annee="@DateTime.Now.Year" class="btn btn-sm btn-outline-secondary">Aujourd'hui</a>
+        <a asp-action="Statistiques" asp-route-annee="@(annee + 1)" class="btn btn-sm btn-outline-secondary"><i class="bi bi-chevron-right"></i></a>
+    </div>
+</div>
+
+@{
+    var reservationsParMois = Model.GetValueOrDefault("ReservationsParMois") as List<ParcAutoManager.Web.Services.StatItem> ?? new();
+    var coutEntretiens = Model.GetValueOrDefault("CoutEntretiens");
+    var utilisationVehicules = Model.GetValueOrDefault("UtilisationVehicules") as List<ParcAutoManager.Web.Services.StatItem> ?? new();
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header"><h5 class="mb-0">Réservations par mois</h5></div>
+            <div class="card-body">
+                @if (reservationsParMois.Any())
+                {
+                    var max = reservationsParMois.Max(r => r.Valeur);
+                    <div style="height:200px;" class="d-flex align-items-end gap-1">
+                        @for (int m = 1; m <= 12; m++)
+                        {
+                            var item = reservationsParMois.FirstOrDefault(r => r.Label == m.ToString());
+                            var val = item?.Valeur ?? 0;
+                            var hauteur = max > 0 ? (val * 180.0 / max) : 0;
+                            <div class="flex-fill text-center" title="@nomsMois[m-1]: @val">
+                                <div class="bg-primary rounded-top mx-auto" style="height:@(hauteur)px;min-height:2px;"></div>
+                                <small>@nomsMois[m-1]</small>
+                                <div><small>@val</small></div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Aucune donnée</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header"><h5 class="mb-0">Coûts des entretiens</h5></div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <div class="text-center">
+                    <h1 class="display-4 text-primary">@(((decimal)(coutEntretiens ?? 0m)).ToString("C"))</h1>
+                    <p class="text-muted">Total des entretiens en @annee</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h5 class="mb-0">Taux d'utilisation des véhicules (@annee)</h5></div>
+    <div class="card-body">
+        @if (utilisationVehicules.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead><tr><th>Véhicule</th><th>Taux d'utilisation</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var u in utilisationVehicules)
+                        {
+                            <tr>
+                                <td>@u.Label</td>
+                                <td style="width:200px;">
+                                    <div class="progress" style="height:20px;">
+                                        <div class="progress-bar bg-success" role="progressbar" style="width:@u.Valeur%">@u.Valeur%</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted mb-0">Aucune donnée</p>
+        }
+    </div>
+</div>

@@ -1,0 +1,61 @@
+@model List<ParcAutoManager.Web.Services.HistoriqueItem>
+@{
+    ViewData["Title"] = "Historiques";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Historiques</h2>
+    <a asp-action="ExportCsv" asp-route-type="reservations" class="btn btn-outline-success">
+        <i class="bi bi-download"></i> Export CSV
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-auto">
+                <label class="form-label mb-0">Date début</label>
+                <input type="date" name="dateDebut" class="form-control form-control-sm" />
+            </div>
+            <div class="col-auto">
+                <label class="form-label mb-0">Date fin</label>
+                <input type="date" name="dateFin" class="form-control form-control-sm" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-sm btn-primary">Filtrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr><th>Date</th><th>Type</th><th>Véhicule</th><th>Employé</th><th>Statut</th><th>Détails</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var h in Model)
+                        {
+                            <tr>
+                                <td>@h.Date.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td><span class="badge bg-secondary">@h.Type</span></td>
+                                <td>@h.Vehicule</td>
+                                <td>@h.Employe</td>
+                                <td>@h.Statut</td>
+                                <td><small>@h.Details</small></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted text-center py-4 mb-0">Aucun historique</p>
+        }
+    </div>
+</div>

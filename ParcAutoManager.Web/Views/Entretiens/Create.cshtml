@@ -1,0 +1,90 @@
+@model ParcAutoManager.Web.Models.EntretienCreateViewModel
+@{
+    ViewData["Title"] = "Nouvel entretien";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Nouvel entretien</h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="VehiculeId" class="form-label"></label>
+                        <select asp-for="VehiculeId" class="form-select">
+                            <option value="">-- Sélectionner un véhicule --</option>
+                            @foreach (var v in Model.Vehicules)
+                            {
+                                <option value="@v.Id">@v.Immatriculation - @v.Marque @v.Modele</option>
+                            }
+                        </select>
+                        <span asp-validation-for="VehiculeId" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Nature" class="form-label"></label>
+                        <select asp-for="Nature" class="form-select">
+                            <option value="Vidange">Vidange</option>
+                            <option value="Revision">Révision</option>
+                            <option value="Pneumatiques">Pneumatiques</option>
+                            <option value="Freins">Freins</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                        <span asp-validation-for="Nature" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Date" class="form-label"></label>
+                            <input asp-for="Date" class="form-control" type="date" />
+                            <span asp-validation-for="Date" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Kilometrage" class="form-label"></label>
+                            <input asp-for="Kilometrage" class="form-control" type="number" />
+                            <span asp-validation-for="Kilometrage" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Cout" class="form-label"></label>
+                            <input asp-for="Cout" class="form-control" type="number" step="0.01" />
+                            <span asp-validation-for="Cout" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Garage" class="form-label"></label>
+                            <input asp-for="Garage" class="form-control" />
+                            <span asp-validation-for="Garage" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="ProchaineEcheance" class="form-label"></label>
+                        <input asp-for="ProchaineEcheance" class="form-control" type="date" />
+                        <span asp-validation-for="ProchaineEcheance" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input asp-for="ImmobiliseVehicule" class="form-check-input" type="checkbox" />
+                        <label asp-for="ImmobiliseVehicule" class="form-check-label">Immobiliser le véhicule (maintenance)</label>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                        <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

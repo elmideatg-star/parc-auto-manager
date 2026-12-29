@@ -1,0 +1,36 @@
+@model ParcAutoManager.Web.Models.PlanningViewModel
+@{
+    var key = Model.DateReference.ToString("yyyy-MM-dd");
+    var items = Model.ItemsParJour.GetValueOrDefault(key) ?? new List<ParcAutoManager.Web.Models.PlanningItem>();
+}
+
+<div class="p-3">
+    <h5 class="mb-3">Réservations du @Model.DateReference.ToString("dddd dd MMMM yyyy") (@items.Count)</h5>
+    @if (items.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr><th>Véhicule</th><th>Employé</th><th>Horaire</th><th>Statut</th><th>Motif</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in items.OrderBy(i => i.DateDebut))
+                    {
+                        <tr>
+                            <td>@item.Vehicule</td>
+                            <td>@item.Employe</td>
+                            <td>@item.DateDebut.ToString("HH:mm") - @item.DateFin.ToString("HH:mm")</td>
+                            <td><span class="badge" style="background-color:@item.Couleur">@item.Statut</span></td>
+                            <td><small>@item.Motif</small></td>
+                            <td><a asp-controller="Reservations" asp-action="Details" asp-route-id="@item.ReservationId" class="btn btn-sm btn-outline-info">Voir</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted text-center py-4">Aucune réservation ce jour</p>
+    }
+</div>

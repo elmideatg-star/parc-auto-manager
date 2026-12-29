@@ -1,0 +1,88 @@
+@model ParcAutoManager.Web.Models.VehiculeIndexViewModel
+@{
+    ViewData["Title"] = "Gestion des véhicules";
+    var canManage = User.IsInRole("Administrateur");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Gestion des véhicules</h2>
+    @if (canManage)
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Nouveau véhicule
+        </a>
+    }
+</div>
+
+@if (Model.SuccessMessage != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @Model.SuccessMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Photo</th>
+                        <th>Immatriculation</th>
+                        <th>Véhicule</th>
+                        <th>Année</th>
+                        <th>Kilométrage</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in Model.Vehicules)
+                    {
+                        var statut = v.EnMaintenance ? "En maintenance" : !v.Actif ? "Indisponible" : "Disponible";
+                        var statutClass = v.EnMaintenance ? "bg-warning text-dark" : !v.Actif ? "bg-danger" : "bg-success";
+                        <tr class="@(v.Actif ? "" : "table-secondary")">
+                            <td>
+                                @if (v.PhotoPath != null)
+                                {
+                                    <img src="/photos/@System.IO.Path.GetFileName(v.PhotoPath)" alt="Photo" style="width:50px;height:35px;object-fit:cover;border-radius:4px;" />
+                                }
+                                else
+                                {
+                                    <span class="text-muted"><i class="bi bi-car-front"></i></span>
+                                }
+                            </td>
+                            <td><strong>@v.Immatriculation</strong></td>
+                            <td>@v.Marque @v.Modele<br /><small class="text-muted">@v.Couleur</small></td>
+                            <td>@v.Annee</td>
+                            <td>@v.KilometrageActuel.ToString("N0") km</td>
+                            <td><span class="badge @statutClass">@statut</span></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a asp-action="Details" asp-route-id="@v.Id" class="btn btn-outline-info" title="Détails">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    @if (canManage)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-outline-primary" title="Modifier">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form asp-action="ToggleActive" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@v.Id" />
+                                            <button type="submit" class="btn @(v.Actif ? "btn-outline-danger" : "btn-outline-success")" 
+                                                    title="@(v.Actif ? "Désactiver" : "Réactiver")">
+                                                <i class="bi @(v.Actif ? "bi-slash-circle" : "bi-check-circle")"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

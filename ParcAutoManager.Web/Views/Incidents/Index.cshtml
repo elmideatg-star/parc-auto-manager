@@ -1,0 +1,64 @@
+@model ParcAutoManager.Web.Models.IncidentsIndexViewModel
+@{
+    ViewData["Title"] = "Incidents";
+    var isManager = User.IsInRole("Administrateur") || User.IsInRole("Responsable");
+    var currentUserId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0");
+    var incidentsVisibles = isManager ? Model.Incidents : Model.Incidents.Where(i => i.DeclareParId == currentUserId);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>@(isManager ? "Tous les incidents" : "Mes incidents")</h2>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Déclarer un incident</a>
+</div>
+
+@if (Model.SuccessMessage != null)
+{
+    <div class="alert alert-success">@Model.SuccessMessage</div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr><th>Date</th><th>Véhicule</th><th>Type</th><th>Priorité</th><th>Statut</th><th>Description</th>@if (isManager) { <th>Actions</th> }</tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in incidentsVisibles)
+                    {
+                        var prioriteClass = i.Priorite switch
+                        {
+                            "Critique" => "bg-danger",
+                            "Haute" => "bg-warning text-dark",
+                            "Moyenne" => "bg-info",
+                            _ => "bg-secondary"
+                        };
+                        var statutClass = i.Statut switch
+                        {
+                            "Nouveau" => "bg-danger",
+                            "EnCours" => "bg-warning text-dark",
+                            "Resolu" => "bg-success",
+                            _ => "bg-secondary"
+                        };
+                        <tr>
+                            <td>@i.DateDeclaration.ToString("dd/MM/yyyy")</td>
+                            <td>Veh #@i.VehiculeId</td>
+                            <td>@i.Type</td>
+                            <td><span class="badge @prioriteClass">@i.Priorite</span></td>
+                            <td><span class="badge @statutClass">@i.Statut</span></td>
+                            <td><small>@(i.Description.Length > 50 ? i.Description.Substring(0, 50) + "..." : i.Description)</small></td>
+                            @if (isManager)
+                            {
+                                <td><a asp-action="Edit" asp-route-id="@i.Id" class="btn btn-sm btn-outline-primary">Gérer</a></td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (!incidentsVisibles.Any())
+        {
+            <p class="text-muted text-center py-4">Aucun incident</p>
+        }
+    </div>
+</div>

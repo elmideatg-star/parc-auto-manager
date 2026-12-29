@@ -1,0 +1,78 @@
+@model ParcAutoManager.Web.Models.PlanningViewModel
+@{
+    var annee = Model.DateReference.Year;
+    var mois = Model.DateReference.Month;
+    var premierJour = new DateTime(annee, mois, 1);
+    var dernierJour = premierJour.AddMonths(1).AddDays(-1);
+    var jourSemaineDebut = (int)premierJour.DayOfWeek;
+    if (jourSemaineDebut == 0) jourSemaineDebut = 7; // Lundi = 1
+    
+    var jours = new List<DateTime>();
+    for (int i = 0; i < jourSemaineDebut - 1; i++)
+    {
+        jours.Add(premierJour.AddDays(-(jourSemaineDebut - 1 - i)));
+    }
+    for (var d = premierJour; d <= dernierJour; d = d.AddDays(1))
+    {
+        jours.Add(d);
+    }
+    while (jours.Count % 7 != 0)
+    {
+        jours.Add(jours.Last().AddDays(1));
+    }
+}
+
+<div class="table-responsive">
+    <table class="table table-bordered mb-0" style="table-layout:fixed;">
+        <thead class="table-light">
+            <tr>
+                <th class="text-center">Lun</th>
+                <th class="text-center">Mar</th>
+                <th class="text-center">Mer</th>
+                <th class="text-center">Jeu</th>
+                <th class="text-center">Ven</th>
+                <th class="text-center">Sam</th>
+                <th class="text-center">Dim</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int s = 0; s < jours.Count; s += 7)
+            {
+                <tr style="height:100px;">
+                    @for (int j = 0; j < 7; j++)
+                    {
+                        var jour = jours[s + j];
+                        var estAutreMois = jour.Month != mois;
+                        var estAujourdhui = jour.Date == DateTime.Today;
+                        var key = jour.ToString("yyyy-MM-dd");
+                        var itemsDuJour = Model.ItemsParJour.GetValueOrDefault(key) ?? new List<ParcAutoManager.Web.Models.PlanningItem>();
+                        <td class="@(estAutreMois ? "table-secondary" : "") @(estAujourdhui ? "table-info" : "")" style="vertical-align:top;">
+                            <div class="d-flex justify-content-between">
+                                <small class="@(estAutreMois ? "text-muted" : "")">@jour.Day</small>
+                                @if (itemsDuJour.Any())
+                                {
+                                    <span class="badge bg-primary rounded-pill" style="font-size:0.65rem;">@itemsDuJour.Count</span>
+                                }
+                            </div>
+                            <div style="max-height:70px;overflow-y:auto;">
+                                @foreach (var item in itemsDuJour.Take(3))
+                                {
+                                    <a asp-controller="Reservations" asp-action="Details" asp-route-id="@item.ReservationId" 
+                                       class="d-block text-decoration-none text-white rounded p-1 mb-1" 
+                                       style="background-color:@item.Couleur;font-size:0.7rem;"
+                                       title="@item.Vehicule — @item.Employe (@item.Statut)">
+                                        @item.Vehicule.Split(' ')[0] · @item.Employe.Split(' ')[0]
+                                    </a>
+                                }
+                                @if (itemsDuJour.Count > 3)
+                                {
+                                    <small class="text-muted">+@((itemsDuJour.Count - 3)) autre(s)</small>
+                                }
+                            </div>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

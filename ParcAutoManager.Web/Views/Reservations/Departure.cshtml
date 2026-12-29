@@ -1,0 +1,63 @@
+@model ParcAutoManager.Web.Models.DepartureViewModel
+@{
+    ViewData["Title"] = "Enregistrer le départ";
+    var vehicule = ViewData["Vehicule"] as ParcAutoManager.Web.Models.Vehicule;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">Enregistrer le départ</h4>
+            </div>
+            <div class="card-body p-4">
+                @if (vehicule != null)
+                {
+                    <div class="alert alert-info">
+                        <strong>Véhicule :</strong> @vehicule.Immatriculation - @vehicule.Marque @vehicule.Modele<br />
+                        <strong>Dernier kilométrage relevé :</strong> @vehicule.KilometrageActuel.ToString("N0") km
+                    </div>
+                }
+                <form asp-action="Departure" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReservationId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="KilometrageDepart" class="form-label"></label>
+                        <input asp-for="KilometrageDepart" class="form-control" type="number" />
+                        <small class="form-text text-muted">Ne peut pas être inférieur au dernier relevé</small>
+                        <span asp-validation-for="KilometrageDepart" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="DateDepart" class="form-label"></label>
+                        <input asp-for="DateDepart" class="form-control" type="datetime-local" />
+                        <span asp-validation-for="DateDepart" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="EtatDepart" class="form-label"></label>
+                        <textarea asp-for="EtatDepart" class="form-control" rows="2" placeholder="État du véhicule au départ"></textarea>
+                        <span asp-validation-for="EtatDepart" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="ObservationsDepart" class="form-label"></label>
+                        <textarea asp-for="ObservationsDepart" class="form-control" rows="2" placeholder="Observations (facultatif)"></textarea>
+                        <span asp-validation-for="ObservationsDepart" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-info">Enregistrer le départ</button>
+                        <a asp-action="Details" asp-route-id="@Model.ReservationId" class="btn btn-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}
